@@ -21,7 +21,7 @@
 		"eslint": "^10.11.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.23.0",
-		"html2canvas": "^1.4.1",
+		"html2canvas-pro": "^2.6.5",
 		"lightweight-charts": "^5.2.1",
 		"modal-svelte": "^1.4.0",
 		"octokit": "^5.0.5",

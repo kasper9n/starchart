@@ -8,7 +8,7 @@
 	import { get_next_color_index, new_chart, type Chart } from './chart'
 	import type { UTCTimestamp } from 'lightweight-charts'
 	import Tooltip from './Tooltip.svelte'
-	import html2canvas from 'html2canvas'
+	import html2canvas from 'html2canvas-pro'
 	import { z } from 'zod'
 
 	let [owner, repo] = ['', '']
