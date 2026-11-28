@@ -25,26 +25,16 @@
 
 			const result = schema.parse(full_api_request)
 			let stars: { t: UTCTimestamp; v: number }[] = []
-			let accumulated = 0
 			for (const [t, _cached_amount, cached_accumulated] of result.stars) {
 				if (!/\d{2}-\d{2}-\d{4}/.test(t)) {
 					throw new Error('unexpected date: ' + t)
 				}
 				const date_components = t.split('-')
 				const date = new Date(date_components.reverse().join('-'))
-				if (accumulated === cached_accumulated) {
-					stars.push({
-						t: (date.getTime() / 1000) as UTCTimestamp,
-						v: accumulated,
-					})
-				}
-				while (accumulated < cached_accumulated) {
-					accumulated++
-					stars.push({
-						t: (date.getTime() / 1000) as UTCTimestamp,
-						v: accumulated,
-					})
-				}
+				stars.push({
+					t: (date.getTime() / 1000) as UTCTimestamp,
+					v: cached_accumulated,
+				})
 			}
 			return {
 				stars: stars,
