@@ -3,8 +3,8 @@
 	import { token } from './github'
 	import Modal from 'modal-svelte'
 
-	let token_intup = $token
-	let edit_token = false
+	let token_intup = $state($token)
+	let edit_token = $state(false)
 
 	function save() {
 		token.set($token)
@@ -18,7 +18,7 @@
 		type="button"
 		class="bordered button rounded"
 		class:yellow={!$token}
-		on:click={() => (edit_token = true)}
+		onclick={() => (edit_token = true)}
 	>
 		{$token ? 'Auth token' : 'Set auth token'}
 	</button>

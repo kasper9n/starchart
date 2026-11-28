@@ -1,3 +1,4 @@
+/* eslint-disable svelte/prefer-svelte-reactivity */
 import {
 	AreaSeries,
 	createChart as create_chart_instance,
@@ -6,12 +7,10 @@ import {
 	type BusinessDay,
 	type ChartOptions,
 	type DeepPartial,
-	type IChartApi,
 	type ISeriesApi,
 	type SingleValueData,
 	type UTCTimestamp,
 } from 'lightweight-charts'
-import { writable } from 'svelte/store'
 import { bottom_colors, hex_colors, top_colors } from './color'
 
 export type DataPoint = { t: UTCTimestamp; v: number }
@@ -93,32 +92,49 @@ function load_json() {
 	}
 }
 
-type ChartData = {
-	instance: IChartApi
-	lines: Line[]
-	align: boolean
-	logScale: boolean
-	container: HTMLElement
-}
-export type Chart = ReturnType<typeof new_chart>
-
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-export function new_chart(container: HTMLElement, options: DeepPartial<ChartOptions>) {
-	const chart: ChartData = {
-		instance: create_chart_instance(container, options),
-		container,
-		align: false,
-		logScale: false,
-		lines: [],
+export class Chart {
+	container
+	instance
+	align = $state(false)
+	logScale = $state(false)
+	lines: Line[] = $state([])
+	filler_line
+	constructor(container: HTMLElement, options: DeepPartial<ChartOptions>) {
+		this.container = container
+		this.instance = create_chart_instance(container, options)
+
+		const json = load_json()
+		this.align = json.align
+
+		this.set_default_formatting()
+
+		if (this.align) {
+			this.set_aligned_formatting()
+		} else {
+			this.set_default_formatting()
+		}
+
+		this.filler_line = this.instance.addSeries(AreaSeries, {
+			priceScaleId: '',
+			visible: false,
+		})
+
+		this.setLogScale(json.logScale)
+
+		for (const json_line of json.lines) {
+			this.addLine(json_line)
+		}
+		if (json.lines[json.lines.length - 1]) {
+			const last_color = json.lines[json.lines.length - 1].color
+			const last_color_index = hex_colors.findIndex((color) => color === hex_colors[last_color])
+			next_color_index = (last_color_index + 1) % hex_colors.length
+		}
 	}
-	const { subscribe, set } = writable(chart)
 
-	const json = load_json()
-	chart.align = json.align
-
-	function set_default_formatting() {
-		chart.instance.applyOptions({
+	set_default_formatting() {
+		this.instance.applyOptions({
 			localization: {
 				timeFormatter: (time: BusinessDay) => {
 					const date = new Date(time.year, time.month - 1, time.day)
@@ -130,13 +146,11 @@ export function new_chart(container: HTMLElement, options: DeepPartial<ChartOpti
 			},
 		})
 	}
-	set_default_formatting()
-
-	function set_aligned_formatting() {
+	set_aligned_formatting() {
 		const start_date = new Date(2001, 0)
 		const day = 1000 * 3600 * 24
 		const start_day = Math.ceil(start_date.getTime() / day)
-		chart.instance.applyOptions({
+		this.instance.applyOptions({
 			localization: {
 				timeFormatter: (time: BusinessDay) => {
 					const date = new Date(time.year, time.month - 1, time.day)
@@ -168,189 +182,173 @@ export function new_chart(container: HTMLElement, options: DeepPartial<ChartOpti
 			},
 		})
 	}
-	if (chart.align) {
-		set_aligned_formatting()
-	} else {
-		set_default_formatting()
-	}
-
-	const filler_line = chart.instance.addSeries(AreaSeries, {
-		priceScaleId: '',
-		visible: false,
-	})
-
-	function update_filler(data: Line[]) {
-		if (chart.align && data.length > 0) {
-			filler_line.setData([])
+	update_filler(data: Line[]) {
+		if (this.align && data.length > 0) {
+			this.filler_line.setData([])
 		} else {
-			filler_line.setData(get_filler(data, new Date()))
+			this.filler_line.setData(get_filler(data, new Date()))
 		}
 	}
 
-	const store = {
-		subscribe,
-
-		addLine(new_line: LineBase) {
-			const series = chart.instance.addSeries(AreaSeries, {
-				priceLineVisible: false,
-				topColor: top_colors[new_line.color],
-				bottomColor: bottom_colors[new_line.color],
-				lineColor: hex_colors[new_line.color],
-				priceFormat: {
-					type: 'custom',
-					formatter: (price: number) => {
-						return Math.round(price)
-					},
+	addLine(new_line: LineBase) {
+		const series = this.instance.addSeries(AreaSeries, {
+			priceLineVisible: false,
+			topColor: top_colors[new_line.color],
+			bottomColor: bottom_colors[new_line.color],
+			lineColor: hex_colors[new_line.color],
+			priceFormat: {
+				type: 'custom',
+				formatter: (price: number) => {
+					return Math.round(price)
 				},
-			})
+			},
+		})
 
-			const line: Line = {
-				...new_line,
-				instance: series,
-				deleted: false,
+		const line: Line = {
+			...new_line,
+			instance: series,
+			deleted: false,
+		}
+		if (new_line.data.length >= 1) {
+			let chart_series = to_chart_series(new_line.data)
+
+			if (this.align) {
+				chart_series = align_chart_series(chart_series)
 			}
-			if (new_line.data.length >= 1) {
-				let chart_series = to_chart_series(new_line.data)
-
-				if (chart.align) {
-					chart_series = align_chart_series(chart_series)
-				}
-				line.lastChartSeriesDate = chart_series[chart_series.length - 1].time
-				try {
-					series.setData(chart_series)
-				} catch (err) {
-					return { error: String(err) }
-				}
-			}
-			chart.lines.push(line)
-			if (line.data.length >= 1) {
-				update_filler(chart.lines)
-				store.resetZoom()
-			}
-			set(chart)
-			return { line }
-		},
-
-		alignLines() {
-			chart.align = true
-			for (const line of chart.lines) {
-				if (line.deleted || line.data.length === 0) {
-					continue
-				}
-				const chart_series = to_chart_series(line.data)
-				const aligned_chart_series = align_chart_series(chart_series)
-				line.instance.setData(aligned_chart_series)
-				line.lastChartSeriesDate = aligned_chart_series[aligned_chart_series.length - 1].time
-			}
-			set_aligned_formatting()
-			update_filler(chart.lines)
-			this.resetZoom()
-			set(chart)
-		},
-
-		unalignLines() {
-			chart.align = false
-			for (const line of chart.lines) {
-				if (line.deleted || line.data.length === 0) {
-					continue
-				}
-				const chart_series = to_chart_series(line.data)
-				line.instance.setData(chart_series)
-				line.lastChartSeriesDate = chart_series[chart_series.length - 1].time
-			}
-			set_default_formatting()
-			this.resetZoom()
-			set(chart)
-		},
-
-		setLogScale(log_scale: boolean) {
-			chart.instance.applyOptions({
-				rightPriceScale: {
-					mode: log_scale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
-				},
-			})
-			chart.logScale = log_scale
-			set(chart)
-		},
-
-		deleteLine(line: Line) {
-			chart.instance.removeSeries(line.instance)
-			line.deleted = true
-			chart.lines = chart.lines.filter((line) => !line.deleted)
-			set(chart)
-		},
-
-		_appendAlignedChartData(line: Line) {
-			if (line.data.length === 0) {
-				return
-			}
-			const chart_series = to_chart_series(line.data)
-			const fresh = line.data.length === 0
-			if (fresh) {
-				const aligned_chart_series = align_chart_series(chart_series)
-				line.instance.setData(aligned_chart_series)
-				line.lastChartSeriesDate = aligned_chart_series[aligned_chart_series.length - 1].time
-			} else {
-				const start_day = line.lastChartSeriesDate
-				if (!start_day) {
-					throw new Error('no lastChartSeriesDate')
-				}
-				const start_date = new Date(start_day.year, start_day.month - 1, start_day.day)
-				const aligned_chart_series = align_chart_series(chart_series, start_date)
-				line.lastChartSeriesDate = aligned_chart_series[aligned_chart_series.length - 1].time
-
-				line.instance.setData(aligned_chart_series)
-			}
-		},
-
-		_appendChartData(line: Line) {
-			if (line.data.length === 0) {
-				return
-			} else if (chart.align) {
-				return this._appendAlignedChartData(line)
-			}
-			const chart_series = to_chart_series(line.data)
 			line.lastChartSeriesDate = chart_series[chart_series.length - 1].time
-			const fresh = line.data.length === 0
-			if (fresh) {
-				line.instance.setData(chart_series)
-			} else {
-				line.instance.setData(chart_series)
+			try {
+				series.setData(chart_series)
+			} catch (err) {
+				return { error: String(err) }
 			}
-		},
+		}
+		this.lines.push(line)
+		if (line.data.length >= 1) {
+			this.update_filler(this.lines)
+			this.resetZoom()
+		}
+		return { line: this.lines[this.lines.length - 1] }
+	}
 
-		updateStargazers(line: Line, data: DataPoint[]) {
-			const fresh = line.data.length === 0
-			line.data = data
-			store._appendChartData(line)
-			if (fresh) {
-				update_filler(chart.lines)
-				store.resetZoom()
+	alignLines() {
+		this.align = true
+		for (const line of this.lines) {
+			if (line.deleted || line.data.length === 0) {
+				continue
 			}
-			set(chart)
-		},
-
-		resetZoom() {
-			chart.instance.timeScale().fitContent()
-		},
-
-		save() {
-			save(chart)
-		},
+			const chart_series = to_chart_series(line.data)
+			const aligned_chart_series = align_chart_series(chart_series)
+			line.instance.setData(aligned_chart_series)
+			line.lastChartSeriesDate = aligned_chart_series[aligned_chart_series.length - 1].time
+		}
+		this.set_aligned_formatting()
+		this.update_filler(this.lines)
+		this.resetZoom()
 	}
 
-	store.setLogScale(json.logScale)
-
-	for (const json_line of json.lines) {
-		store.addLine(json_line)
+	unalignLines() {
+		this.align = false
+		for (const line of this.lines) {
+			if (line.deleted || line.data.length === 0) {
+				continue
+			}
+			const chart_series = to_chart_series(line.data)
+			line.instance.setData(chart_series)
+			line.lastChartSeriesDate = chart_series[chart_series.length - 1].time
+		}
+		this.set_default_formatting()
+		this.resetZoom()
 	}
-	if (json.lines[json.lines.length - 1]) {
-		const last_color = json.lines[json.lines.length - 1].color
-		const last_color_index = hex_colors.findIndex((color) => color === hex_colors[last_color])
-		next_color_index = (last_color_index + 1) % hex_colors.length
+
+	setLogScale(log_scale: boolean) {
+		this.instance.applyOptions({
+			rightPriceScale: {
+				mode: log_scale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
+			},
+		})
+		this.logScale = log_scale
 	}
 
-	return store
+	deleteLine(line: Line) {
+		this.instance.removeSeries(line.instance)
+		line.deleted = true
+		this.lines = this.lines.filter((line) => !line.deleted)
+	}
+
+	_appendAlignedChartData(line: Line) {
+		if (line.data.length === 0) {
+			return
+		}
+		const chart_series = to_chart_series(line.data)
+		const fresh = line.data.length === 0
+		if (fresh) {
+			const aligned_chart_series = align_chart_series(chart_series)
+			line.instance.setData(aligned_chart_series)
+			line.lastChartSeriesDate = aligned_chart_series[aligned_chart_series.length - 1].time
+		} else {
+			const start_day = line.lastChartSeriesDate
+			if (!start_day) {
+				throw new Error('no lastChartSeriesDate')
+			}
+			const start_date = new Date(start_day.year, start_day.month - 1, start_day.day)
+			const aligned_chart_series = align_chart_series(chart_series, start_date)
+			line.lastChartSeriesDate = aligned_chart_series[aligned_chart_series.length - 1].time
+
+			line.instance.setData(aligned_chart_series)
+		}
+	}
+
+	_appendChartData(line: Line) {
+		if (line.data.length === 0) {
+			return
+		} else if (this.align) {
+			return this._appendAlignedChartData(line)
+		}
+		const chart_series = to_chart_series(line.data)
+		line.lastChartSeriesDate = chart_series[chart_series.length - 1].time
+		const fresh = line.data.length === 0
+		if (fresh) {
+			line.instance.setData(chart_series)
+		} else {
+			line.instance.setData(chart_series)
+		}
+	}
+
+	updateStargazers(line: Line, data: DataPoint[]) {
+		const fresh = line.data.length === 0
+		line.data = data
+		this._appendChartData(line)
+		if (fresh) {
+			this.update_filler(this.lines)
+			this.resetZoom()
+		}
+	}
+
+	resetZoom() {
+		this.instance.timeScale().fitContent()
+	}
+
+	save() {
+		if (this.lines.length === 0) {
+			localStorage.removeItem('starchart-series')
+			return
+		}
+
+		const json_lines = this.lines.map((line): LineJson => ({
+			name: line.name,
+			first_t: line.data[0].t,
+			days: line.data.map((data_point) => data_point.v),
+			color: line.color,
+		}))
+		const json: Json = {
+			lines: json_lines,
+			v: json_type_version,
+			align: this.align,
+			logScale: this.logScale,
+			expiry: Date.now() + day * 1,
+		}
+		localStorage.setItem('starchart-series', JSON.stringify(json))
+	}
 }
 
 /** Used to keep the full chart size even when some lines are hidden */
@@ -387,27 +385,6 @@ function get_filler(data: Line[], now: Date) {
 }
 
 const day = 1000 * 60 * 60 * 24
-function save(chart: ChartData) {
-	if (chart.lines.length === 0) {
-		localStorage.removeItem('starchart-series')
-		return
-	}
-
-	const json_lines = chart.lines.map((line): LineJson => ({
-		name: line.name,
-		first_t: line.data[0].t,
-		days: line.data.map((data_point) => data_point.v),
-		color: line.color,
-	}))
-	const json: Json = {
-		lines: json_lines,
-		v: json_type_version,
-		align: chart.align,
-		logScale: chart.logScale,
-		expiry: Date.now() + day * 1,
-	}
-	localStorage.setItem('starchart-series', JSON.stringify(json))
-}
 
 type ChartSeries = {
 	time: {

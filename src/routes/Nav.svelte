@@ -2,9 +2,13 @@
 	import AccessToken from './AccessToken.svelte'
 	import RepoInput from './RepoInput.svelte'
 
-	export let owner: string
-	export let repo: string
-	export let on_submit: () => void
+	interface Props {
+		owner: string
+		repo: string
+		on_submit: () => void
+	}
+
+	let { owner = $bindable(), repo = $bindable(), on_submit }: Props = $props()
 </script>
 
 <nav>

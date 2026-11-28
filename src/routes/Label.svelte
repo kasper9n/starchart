@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { cubicOut } from 'svelte/easing'
 	import { fade, fly, scale } from 'svelte/transition'
-	import type { Line } from './chart'
+	import type { Line } from './chart.svelte.ts'
 	import { hex_colors } from './color'
 
-	export let line: Line
-	$: hex = hex_colors[line.color]
-	export let screenshot_mode = false
-	export let on_delete: () => void
+	interface Props {
+		line: Line
+		screenshot_mode?: boolean
+		on_delete: () => void
+	}
+
+	let { line = $bindable(), screenshot_mode = false, on_delete }: Props = $props()
+	let hex = $derived(hex_colors[line.color])
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -18,7 +22,7 @@
 	style:--color-1={hex}
 	style:--color-2="color-mix(in srgb, black, var(--color-1) 47%)"
 	tabindex="0"
-	on:keydown={(e) => {
+	onkeydown={(e) => {
 		if (e.key === ' ' || e.key === 'Enter') {
 			line.hidden = !line.hidden
 			line.instance.applyOptions({ visible: !line.hidden })
@@ -58,14 +62,14 @@
 			type="button"
 			class="name"
 			tabindex="-1"
-			on:click={() => {
+			onclick={() => {
 				line.hidden = !line.hidden
 				line.instance.applyOptions({ visible: !line.hidden })
 			}}
 		>
 			{line.name}
 		</button>
-		<button type="button" class="x" class:loading={!line.loaded} on:click={on_delete} tabindex="-1">
+		<button type="button" class="x" class:loading={!line.loaded} onclick={on_delete} tabindex="-1">
 			<svg
 				fill="currentColor"
 				width="18"

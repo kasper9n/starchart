@@ -8,7 +8,7 @@ import { retry } from '@octokit/plugin-retry'
 // @ts-expect-error import missing from bottleneck's package.json
 import BottleneckLight from 'bottleneck/light.js'
 import type { UTCTimestamp } from 'lightweight-charts'
-import type { DataPoint } from './chart'
+import type { DataPoint } from './chart.svelte.ts'
 const Bottleneck = BottleneckLight as typeof import('bottleneck').default
 
 const loaded_token = browser ? localStorage.getItem('starchart-token') : undefined

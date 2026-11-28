@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { fly, slide } from 'svelte/transition'
 	import { errors, RepoStars } from './github'
-	import { onMount, tick } from 'svelte'
+	import { tick, untrack } from 'svelte'
 	import '../app.sass'
 	import Nav from './Nav.svelte'
 	import ChartComponent from './Chart.svelte'
-	import { get_next_color_index, new_chart, type Chart } from './chart'
+	import { get_next_color_index, Chart } from './chart.svelte.ts'
 	import type { UTCTimestamp } from 'lightweight-charts'
 	import Tooltip from './Tooltip.svelte'
 	import html2canvas from 'html2canvas-pro'
 	import { z } from 'zod'
 
-	let [owner, repo] = ['', '']
+	let [owner, repo] = $state(['', ''])
 
 	async function cached_fetch(owner: string, repo: string) {
 		try {
@@ -57,13 +57,13 @@
 		}
 	}
 
-	let chart: Chart | undefined
+	let chart: Chart | undefined = $state()
 	async function get_stargazers(owner: string, repo: string) {
-		if (!chart || !$chart) {
+		if (!chart || !chart) {
 			errors.push('Chart not initialized')
 			return
 		}
-		for (const line of $chart.lines) {
+		for (const line of chart.lines) {
 			if (line.name === `${owner}/${repo}`) {
 				return // already added
 			}
@@ -123,31 +123,34 @@
 		chart.save()
 	}
 
-	let width: number
-	let height: number
-	$: if (width) {
-		height = Math.round(width * 0.6)
-	}
+	let width: number = $state(0)
+	const height = $derived(width * 0.6)
 
-	let container: HTMLDivElement
-	onMount(() => {
-		chart = new_chart(container, {
+	const attach_canvas = (container: HTMLElement) => {
+		if (container) {
+			untrack(() => {
+				chart = new Chart(container, {
+					width,
+					height,
+					layout: {
+						attributionLogo: false,
+					},
+				})
+			})
+		}
+	}
+	$effect(() => {
+		chart?.instance.applyOptions({
 			width,
 			height,
-			layout: {
-				attributionLogo: false,
-			},
 		})
 	})
-	$: $chart?.instance.applyOptions({
-		width,
-		height,
-	})
 
-	let main_el: HTMLElement
-	let screenshot_mode = false
+	let main_el: HTMLElement | undefined = $state()
+	let screenshot_mode = $state(false)
 
 	async function download_image_of_element() {
+		if (!main_el) return
 		screenshot_mode = true
 		await tick()
 		const canvas_output = await html2canvas(main_el)
@@ -169,7 +172,7 @@
 				<button
 					type="button"
 					aria-label="Dismiss error"
-					on:click={() => {
+					onclick={() => {
 						errors.remove_index(i)
 					}}
 				>
@@ -194,27 +197,27 @@
 		</div>
 	{/each}
 
-	{#if chart && $chart && $chart.lines.length > 0}
+	{#if chart && chart && chart.lines.length > 0}
 		<ChartComponent bind:chart {screenshot_mode} />
 	{/if}
 	<div class="chart" bind:clientWidth={width}>
-		{#if chart && $chart && $chart.lines.length > 0}
+		{#if chart && chart && chart.lines.length > 0}
 			<div class="watermark">starchart.kasper.space</div>
 		{/if}
-		<div bind:this={container} class:hidden={!$chart || $chart.lines.length === 0}></div>
-		{#if chart && $chart && $chart.lines.length > 0}
+		<div class:hidden={!chart || chart.lines.length === 0} {@attach attach_canvas}></div>
+		{#if chart && chart && chart.lines.length > 0}
 			<Tooltip {chart} />
 		{/if}
 	</div>
 </main>
 
 <div class="bottom-bar">
-	{#if chart && $chart && $chart.lines.length > 0}
+	{#if chart && chart && chart.lines.length > 0}
 		<label>
 			<input
 				type="checkbox"
-				checked={$chart.align}
-				on:input={(e) => {
+				checked={chart.align}
+				oninput={(e) => {
 					if (!chart) {
 						return
 					} else if (e.currentTarget.checked) {
@@ -230,8 +233,8 @@
 		<label>
 			<input
 				type="checkbox"
-				checked={$chart.logScale}
-				on:input={(e) => {
+				checked={chart.logScale}
+				oninput={(e) => {
 					if (chart) {
 						chart.setLogScale(e.currentTarget.checked)
 						chart.save()
@@ -243,7 +246,7 @@
 		<button
 			type="button"
 			class="bordered button download-button"
-			on:click={download_image_of_element}
+			onclick={download_image_of_element}
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"

@@ -1,44 +1,49 @@
 <script lang="ts">
 	import type { BusinessDay, MouseEventParams, UTCTimestamp } from 'lightweight-charts'
-	import { onDestroy } from 'svelte'
-	import type { Chart, DataPoint, Line } from './chart'
+	import type { Chart, DataPoint, Line } from './chart.svelte.ts'
 	import { bright_colors } from './color'
 
-	export let chart: Chart
+	interface Props {
+		chart: Chart
+	}
+
+	let { chart }: Props = $props()
 
 	const margin = 12
-	let values: { line: Line; value: number }[] = []
-	let width: number
-	let height: number
-	let left: number
-	let top: number
+	let values: { line: Line; value: number }[] = $state([])
+	let width: number = $state(0)
+	let height: number = $state(0)
+	let left: number = $state(0)
+	let top: number = $state(0)
 
-	$: star_scale = $chart.instance.priceScale('right')
-	$: time_scale = $chart.instance.timeScale()
+	let star_scale = $derived(chart.instance.priceScale('right'))
+	let time_scale = $derived(chart.instance.timeScale())
 
 	function on_touch_move() {
 		left = 10
 		top = 10
 	}
 	function on_mouse_move(e: { clientX: number; clientY: number }) {
-		const bounds = $chart.container.getBoundingClientRect()
+		const bounds = chart.container.getBoundingClientRect()
 		const x = e.clientX - bounds.left
 		const y = e.clientY - bounds.top
 		left = x + margin
-		if (left > $chart.container.clientWidth - width - star_scale.width()) {
+		if (left > chart.container.clientWidth - width - star_scale.width()) {
 			left = x - width - margin
 		}
 
 		top = y + margin
-		if (top > $chart.container.clientHeight - height - time_scale.height()) {
+		if (top > chart.container.clientHeight - height - time_scale.height()) {
 			top = y - height - margin
 		}
 	}
-	$chart.container.addEventListener('mousemove', on_mouse_move)
-	$chart.container.addEventListener('touchmove', on_touch_move)
-	onDestroy(() => {
-		$chart.container.removeEventListener('mousemove', on_mouse_move)
-		$chart.container.removeEventListener('touchmove', on_touch_move)
+	$effect(() => {
+		chart.container.addEventListener('mousemove', on_mouse_move)
+		chart.container.addEventListener('touchmove', on_touch_move)
+		return () => {
+			chart.container.removeEventListener('mousemove', on_mouse_move)
+			chart.container.removeEventListener('touchmove', on_touch_move)
+		}
 	})
 
 	/** Binary search */
@@ -66,9 +71,9 @@
 			param.point === undefined ||
 			!param.time ||
 			param.point.x < 0 ||
-			param.point.x > $chart.container.clientWidth ||
+			param.point.x > chart.container.clientWidth ||
 			param.point.y < 0 ||
-			param.point.y > $chart.container.clientHeight
+			param.point.y > chart.container.clientHeight
 		) {
 			return
 		}
@@ -79,7 +84,7 @@
 		}
 		const time = param.time as BusinessDay
 
-		for (const line of $chart.lines) {
+		for (const line of chart.lines) {
 			const max_date = new Date(time.year, time.month - 1, time.day, 23, 59, 59, 999)
 			const max_timestamp = (max_date.getTime() / 1000) as UTCTimestamp
 			const data_point = find_latest_data_point(line.data, max_timestamp)
@@ -94,9 +99,11 @@
 		values.sort((a, b) => b.value - a.value)
 		values = values
 	}
-	$chart.instance.subscribeCrosshairMove(update_tooltip_on_mouse_event)
-	onDestroy(() => {
-		$chart.instance.unsubscribeCrosshairMove(update_tooltip_on_mouse_event)
+	$effect(() => {
+		chart.instance.subscribeCrosshairMove(update_tooltip_on_mouse_event)
+		return () => {
+			chart.instance.unsubscribeCrosshairMove(update_tooltip_on_mouse_event)
+		}
 	})
 </script>
 

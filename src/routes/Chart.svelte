@@ -1,12 +1,16 @@
 <script lang="ts">
-	import type { Chart } from './chart'
+	import type { Chart } from './chart.svelte.ts'
 	import Label from './Label.svelte'
 	import { ColorType } from 'lightweight-charts'
 
-	export let chart: Chart
-	export let screenshot_mode = false
+	interface Props {
+		chart: Chart
+		screenshot_mode?: boolean
+	}
 
-	$chart.instance.applyOptions({
+	let { chart = $bindable(), screenshot_mode = false }: Props = $props()
+
+	chart.instance.applyOptions({
 		layout: {
 			background: { type: ColorType.Solid, color: 'transparent' },
 			textColor: '#FFFFFF',
@@ -51,9 +55,9 @@
 </script>
 
 <div class="labels">
-	{#each $chart.lines as line (line.name)}
+	{#each chart.lines as line, i (line.name)}
 		<Label
-			{line}
+			bind:line={chart.lines[i]}
 			{screenshot_mode}
 			on_delete={() => {
 				chart.deleteLine(line)
@@ -63,7 +67,7 @@
 	{/each}
 </div>
 
-<svelte:window on:resize={chart.resetZoom} />
+<svelte:window onresize={() => chart.resetZoom()} />
 
 <style lang="sass">
 .labels
