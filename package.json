@@ -14,8 +14,8 @@
 		"@octokit/core": "^7.0.8",
 		"@octokit/plugin-retry": "^8.1.1",
 		"@octokit/plugin-throttling": "^11.0.5",
-		"@sveltejs/adapter-cloudflare": "^7.2.10",
-		"@sveltejs/kit": "^2.70.4",
+		"@sveltejs/adapter-cloudflare": "^8.0.0",
+		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",
 		"bottleneck": "^2.19.5",
 		"eslint": "^10.16.0",
@@ -43,5 +43,9 @@
 		"plugins": [
 			"prettier-plugin-svelte"
 		]
+	},
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
 	}
 }

@@ -113,9 +113,9 @@
 			{#each values as tooltip_value (tooltip_value.line.name)}
 				{#if !tooltip_value.line.hidden}
 					<tr>
-						<td class="name" style:color={bright_colors[tooltip_value.line.color]}
-							>{tooltip_value.line.name}</td
-						>
+						<td class="name" style:color={bright_colors[tooltip_value.line.color]}>
+							{tooltip_value.line.name}
+						</td>
 						<td class="value">
 							{tooltip_value.value}
 						</td>
@@ -127,24 +127,24 @@
 </div>
 
 <style lang="sass">
-	.tooltip
-		position: absolute
-		font-size: 0.8rem
-		text-align: left
-		z-index: 10
-		pointer-events: none
-	table
-		padding: 8px
-		box-sizing: border-box
-		border: 2px solid
-		border-radius: 8px
-		background-color: hsla(230, 0%, 0%, 0.45)
-		backdrop-filter: blur(3px)
-		border-color: hsla(241, 74%, 88%, 0.25)
-	.hide
-		display: none
-	.value
-		text-align: right
-		padding-left: 2px
-		font-variant-numeric: tabular-nums
+.tooltip
+	position: absolute
+	font-size: 0.8rem
+	text-align: left
+	z-index: 10
+	pointer-events: none
+table
+	padding: 8px
+	box-sizing: border-box
+	border: 2px solid
+	border-radius: 8px
+	background-color: hsla(230, 0%, 0%, 0.45)
+	backdrop-filter: blur(3px)
+	border-color: hsla(241, 74%, 88%, 0.25)
+.hide
+	display: none
+.value
+	text-align: right
+	padding-left: 2px
+	font-variant-numeric: tabular-nums
 </style>

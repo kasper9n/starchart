@@ -184,10 +184,11 @@
 						stroke-miterlimit="2"
 						viewBox="0 0 24 24"
 						xmlns="http://www.w3.org/2000/svg"
-						><path
-							d="m12 10.93 5.719-5.72c.146-.146.339-.219.531-.219.404 0 .75.324.75.749 0 .193-.073.385-.219.532l-5.72 5.719 5.719 5.719c.147.147.22.339.22.531 0 .427-.349.75-.75.75-.192 0-.385-.073-.531-.219l-5.719-5.719-5.719 5.719c-.146.146-.339.219-.531.219-.401 0-.75-.323-.75-.75 0-.192.073-.384.22-.531l5.719-5.719-5.72-5.719c-.146-.147-.219-.339-.219-.532 0-.425.346-.749.75-.749.192 0 .385.073.531.219z"
-						/></svg
 					>
+						<path
+							d="m12 10.93 5.719-5.72c.146-.146.339-.219.531-.219.404 0 .75.324.75.749 0 .193-.073.385-.219.532l-5.72 5.719 5.719 5.719c.147.147.22.339.22.531 0 .427-.349.75-.75.75-.192 0-.385-.073-.531-.219l-5.719-5.719-5.719 5.719c-.146.146-.339.219-.531.219-.401 0-.75-.323-.75-.75 0-.192.073-.384.22-.531l5.719-5.719-5.72-5.719c-.146-.147-.219-.339-.219-.532 0-.425.346-.749.75-.749.192 0 .385.073.531.219z"
+						/>
+					</svg>
 				</button>
 			</div>
 		</div>
@@ -255,91 +256,92 @@
 				stroke-linecap="round"
 				stroke-linejoin="round"
 				class="lucide lucide-download-icon lucide-download"
-				><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline
-					points="7 10 12 15 17 10"
-				/><line x1="12" x2="12" y1="15" y2="3" /></svg
 			>
+				<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline
+					points="7 10 12 15 17 10"
+				/><line x1="12" x2="12" y1="15" y2="3" />
+			</svg>
 			Download image
 		</button>
 	{/if}
 </div>
 
 <style lang="sass">
-	main
-		background-color: #111318
-		padding: 30px
-	.error-container
-		padding-bottom: 1rem
-	.error
-		border: 2px solid hsla(0, 100%, 50%, 0.5)
-		background-color: hsla(0, 100%, 50%, 0.25)
-		border-radius: 8px
-		padding: 0.75rem 1rem
-		font-weight: 500
-		margin: 0rem auto
-		max-width: 650px
-		font-size: 0.875rem
+main
+	background-color: #111318
+	padding: 30px
+.error-container
+	padding-bottom: 1rem
+.error
+	border: 2px solid hsla(0, 100%, 50%, 0.5)
+	background-color: hsla(0, 100%, 50%, 0.25)
+	border-radius: 8px
+	padding: 0.75rem 1rem
+	font-weight: 500
+	margin: 0rem auto
+	max-width: 650px
+	font-size: 0.875rem
+	position: relative
+	text-align: initial
+	button
+		background: none
+		border: none
+		color: inherit
 		position: relative
-		text-align: initial
-		button
-			background: none
-			border: none
-			color: inherit
-			position: relative
-			position: absolute
-			top: 0px
-			right: 0px
-			padding: 0.2rem 0.25rem
-			&:hover
-				opacity: 0.7
-	.chart
-		width: 100%
-		position: relative // for tooltip
-	.watermark
 		position: absolute
-		color: hsla(0, 0%, 100%, 0.1)
-		top: 1.5rem
-		left: 1.5rem
-		z-index: 10
-	.hidden
-		display: none
-	.bottom-bar
-		padding-top: 10px
-		padding-bottom: 50px
-		display: flex
-		gap: 12px
-		margin-left: -6px
-		flex-wrap: wrap
-	label
-		padding: 0.5rem
-		font-size: 0.9375rem
-		color: #FFFFFF
-		display: inline-flex
-		align-items: center
-		user-select: none
-	input[type='checkbox']
-		appearance: none
-		margin: 0px
-		margin-right: 6px
-		padding: 0px
-		width: 1rem
-		height: 1rem
-		background-color: hsl(224, 9%, 20%)
-		border-radius: 4px
-		border: 1px solid hsl(228, 3%, 50%)
-		transition: 120ms ease-out border-color
-		&:checked
-			background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e")
-		&:focus-visible
-			border-color: #cbcaf7
-			box-shadow: 0 0 1px #cbcaf7
-			outline: 1px solid transparent
-	.download-button
-		margin-left: auto
-		margin-right: 0.5rem
-		border-radius: 8px
-		display: flex
-		align-items: center
-		justify-content: center
-		gap: 0.3rem
+		top: 0px
+		right: 0px
+		padding: 0.2rem 0.25rem
+		&:hover
+			opacity: 0.7
+.chart
+	width: 100%
+	position: relative // for tooltip
+.watermark
+	position: absolute
+	color: hsla(0, 0%, 100%, 0.1)
+	top: 1.5rem
+	left: 1.5rem
+	z-index: 10
+.hidden
+	display: none
+.bottom-bar
+	padding-top: 10px
+	padding-bottom: 50px
+	display: flex
+	gap: 12px
+	margin-left: -6px
+	flex-wrap: wrap
+label
+	padding: 0.5rem
+	font-size: 0.9375rem
+	color: #FFFFFF
+	display: inline-flex
+	align-items: center
+	user-select: none
+input[type='checkbox']
+	appearance: none
+	margin: 0px
+	margin-right: 6px
+	padding: 0px
+	width: 1rem
+	height: 1rem
+	background-color: hsl(224, 9%, 20%)
+	border-radius: 4px
+	border: 1px solid hsl(228, 3%, 50%)
+	transition: 120ms ease-out border-color
+	&:checked
+		background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e")
+	&:focus-visible
+		border-color: #cbcaf7
+		box-shadow: 0 0 1px #cbcaf7
+		outline: 1px solid transparent
+.download-button
+	margin-left: auto
+	margin-right: 0.5rem
+	border-radius: 8px
+	display: flex
+	align-items: center
+	justify-content: center
+	gap: 0.3rem
 </style>

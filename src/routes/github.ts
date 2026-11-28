@@ -1,8 +1,8 @@
 import { Octokit } from '@octokit/core'
 import { RequestError } from 'octokit'
-import { PUBLIC_PAT } from '$env/static/public'
+import { PUBLIC_PAT } from '$app/env/public'
 import { get, writable } from 'svelte/store'
-import { browser } from '$app/environment'
+import { browser } from '$app/env'
 import { throttling, type ThrottlingOptions } from '@octokit/plugin-throttling'
 import { retry } from '@octokit/plugin-retry'
 // @ts-expect-error import missing from bottleneck's package.json
