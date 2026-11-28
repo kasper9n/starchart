@@ -163,8 +163,9 @@ button
 	background: none
 	border: none
 	color: inherit
-	padding: 0.175rem 0.5rem
 	outline: 1px solid transparent
+button, .screenshot-mode button
+	padding: 0.175rem 0.5rem
 button.x
 	position: relative
 	transition: all 100ms ease-out
@@ -173,8 +174,6 @@ button.x
 		opacity: 0.7
 .screenshot-mode button.x
 	display: none
-:not(.screenshot-mode) .name
-	padding-right: 0.2rem
 .screenshot-mode .name
 	margin-top: -2px
 .name
@@ -184,6 +183,7 @@ button.x
 	transition: all 50ms ease-out
 	padding-top: 0.225rem
 	padding-bottom: 0.225rem
+	padding-right: 0.2rem
 	display: flex
 	align-items: center
 	&:hover
